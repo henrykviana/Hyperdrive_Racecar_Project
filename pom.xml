@@ -46,5 +46,3 @@
         </plugins>
     </build>
 </project>
-
-<!-- run `mvn clean package dependency:copy-dependencies` in terminal to build-->
