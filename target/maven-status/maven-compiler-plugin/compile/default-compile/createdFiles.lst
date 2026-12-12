@@ -1,6 +1,5 @@
 ConnectCar.class
 TailStrobeOn.class
-TailStrobeOff.class
 MqttJson.class
 DiscoverOn.class
 WireRemoteControl.class
