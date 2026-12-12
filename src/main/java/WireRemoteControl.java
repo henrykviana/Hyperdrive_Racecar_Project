@@ -1,4 +1,5 @@
 import java.util.Map;
+import java.util.List;
 
 // Orchestrator that sends the *Subscription intents so the Host and Vehicle subscribe to your RemoteControl event topics without hardcoding them inside the action programs
 public class WireRemoteControl {
@@ -6,6 +7,7 @@ public class WireRemoteControl {
         String vehicleId = args.length > 0 ? args[0] : "DDF65009";
         String hostId = args.length > 1 ? args[1] : "hyperdrive";
         String callerId = args.length > 2 ? args[2] : "rc_orchestrator";
+        String bridgeId = args.length > 3 ? args[3] : "rc_bridge";
         String rcPattern = "RemoteControl/U/+/E/";
 
         var client = MqttJson.connect("rc-wire");
@@ -25,15 +27,56 @@ public class WireRemoteControl {
             "connectSubscription",
             Map.of("topic", rcPattern + "vehicles/connect/#", "subscribe", true)
         );
-        
         MqttJson.publishIntent(
             client,
             vehicleI,
             "lightsSubscription",
             Map.of("topic", rcPattern + "vehicles/lights/#", "subscribe", true)
         );
+        MqttJson.publishIntent(
+            client,
+            vehicleI,
+            "speedSubscription",
+            Map.of("topic", rcPattern + "vehicles/speed/#", "subscribe", true)
+        );
 
-        System.out.println("Wired discover, connect, and lights subscriptions for " + vehicleId + "on host " + hostId + " with callerId " + callerId);
+        // Push dynamic forwarding routes to DynamicBridge so the bridge has no hardcoded paths
+        List<Map<String, Object>> routes = List.of(
+            Map.of(
+                "sourceTopic", rcPattern + "hosts/discover",
+                "targetTopicTemplate", "Anki/Hosts/U/" + hostId + "/I/" + bridgeId,
+                "fallbackIntentType", "discover",
+                "extractLastSegmentAsVehicleId", false
+            ),
+            Map.of(
+                "sourceTopic", rcPattern + "vehicles/connect/+",
+                "targetTopicTemplate", "Anki/Vehicles/U/{vehicleId}/I/" + bridgeId,
+                "fallbackIntentType", "connect",
+                "extractLastSegmentAsVehicleId", true
+            ),
+            Map.of(
+                "sourceTopic", rcPattern + "vehicles/lights/+",
+                "targetTopicTemplate", "Anki/Vehicles/U/{vehicleId}/I/" + bridgeId,
+                "fallbackIntentType", "lights",
+                "extractLastSegmentAsVehicleId", true
+            ),
+            Map.of(
+                "sourceTopic", rcPattern + "vehicles/speed/+",
+                "targetTopicTemplate", "Anki/Vehicles/U/{vehicleId}/I/" + bridgeId,
+                "fallbackIntentType", "speed",
+                "extractLastSegmentAsVehicleId", true
+            )
+        );
+
+        String bridgeConfigTopic = "Bridge/U/" + bridgeId + "/I/configure";
+        MqttJson.publishIntent(
+            client,
+            bridgeConfigTopic,
+            "routes",
+            Map.of("routes", routes)
+        );
+
+        System.out.println("Wired Anki subscriptions and pushed " + routes.size() + " routes to " + bridgeConfigTopic);
         MqttJson.disconnect(client);
     }
 }

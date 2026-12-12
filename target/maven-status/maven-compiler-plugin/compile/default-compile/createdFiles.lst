@@ -1,6 +1,7 @@
 TailStrobeOn.class
 WireRemoteControl.class
 ConnectCar.class
+DynamicBridge$RouteRule.class
 DynamicBridge.class
 DynamicBridge$1.class
 MqttJson.class
