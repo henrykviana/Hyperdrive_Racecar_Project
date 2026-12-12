@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="" data-lt-installed="true"><head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+  <meta charset="utf-8">
+  <meta name="generator" content="pandoc">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>README</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 72em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <!--[if lt IE 9]>
+    <script src="//cdnjs.cloudflare.com/ajax/libs/html5shiv/3.7.3/html5shiv-printshiv.min.js"></script>
+  <![endif]-->
+</head>
+<body>
+<h1 id="hyperdrive-api">Hyperdrive API</h1>
+<p>The API is supports a message-driven-architecture as well as an
+event-driven-architecture. Hence, either one connects and controls the
+provided services by writing the commands as an intent, or by providing
+per command event-topics as dynamic intent providers.</p>
+<p>Please note, that in any case, one has to adopt the message-structure
+per intent command.</p>
+<h2 id="topic-structure">Topic Structure</h2>
+<pre><code>Anki/
+  Hosts/
+    D/ 
+    U/
+      I/
+        {callerID} &lt;HostIntent&gt; [Receive] //Note: for all hostIDs
+      {hostID}/
+        I/
+          {callerID} &lt;HostIntent&gt; [Receive]
+        S/
+          online &lt;OnlineStatus&gt; [Send]
+          intended/
+            discover &lt;DiscoverIntentStatus&gt; [Send]
+            discoverSubscription &lt;DiscoverSubscriptionIntentStatus&gt; [Send]
+          discover &lt;DiscoverStatus&gt; [Send]
+          DIT/
+            discoverSubscription &lt;DiscoverSubscriptionStatus&gt; [Send]
+        E/ 
+          scanning &lt;ScanningEvent&gt; [Send]
+          vehicle/
+            discovered/
+              {vehicleID} &lt;VehicleDiscoveredEvent&gt;... [Send]
+  Vehicles/
+    D/ 
+    U/
+      I/
+        {callerID} &lt;VehicleIntent&gt; [Receive] // Note: for all vehicleIDs
+      {vehicleID}/
+        I/
+          {callerID} &lt;VehicleIntent&gt; [Receive]
+        S/ 
+          online &lt;OnlineStatus&gt; [Send]
+          intended/
+            connect &lt;ConnectIntentStatus&gt; [Send]
+            lights &lt;LightsIntentStatus&gt; [Send]
+            lane &lt;LaneIntentStatus&gt; [Send]
+            speed &lt;SpeedIntentStatus&gt; [Send]
+            cancelLane &lt;CancelLaneIntentStatus&gt; [Send]
+            connectSubscription &lt;ConnectSubscriptionIntentStatus&gt; [Send]            
+            lightsSubscription &lt;LightsSubscriptionIntentStatus&gt; [Send]
+            laneSubscription &lt;LaneSubscriptionIntentStatus&gt; [Send]
+            speedSubscription &lt;SpeedSubscriptionIntentStatus&gt; [Send]
+            cancelLaneSubscription &lt;CancelLaneSubscriptionIntentStatus&gt; [Send]
+          status &lt;StatusStatus&gt; [Send]
+          DIT/
+            connectSubscription &lt;ConnectSubscriptionStatus&gt; [Send]
+            lightsSubscription &lt;LightsSubscriptionStatus&gt; [Send]
+            laneSubscription &lt;LaneSubscriptionStatus&gt; [Send]
+            speedSubscription &lt;SpeedSubscriptionStatus&gt; [Send]
+            cancelLaneSubscription &lt;CancelLaneSubscriptionStatus&gt; [Send] 
+          onTrack &lt;OnTrackStatus&gt; [Send]
+          battery/
+            charging &lt;ChargingStatus&gt; [Send]
+            level &lt;LevelStatus&gt; [Send]
+          version &lt;VersionStatus&gt; [Send]
+        E/ 
+          connection &lt;ConnectionEvent&gt;... [Send]
+          rssi &lt;RssiEvent&gt;... [Send]
+          offset &lt;OffsetEvent&gt;... [Send]
+          lineDrift &lt;LineDriftEvent&gt;... [Send]
+          hillCounter &lt;HillCounterEvent&gt;... [Send]
+          wheelDistance &lt;WheelDistanceEvent&gt;... [Send]
+          track &lt;TrackEvent&gt;... [Send]
+          speed &lt;SpeedEvent&gt;... [Send]
+          laneChanged &lt;LaneChangedEvent&gt;... [Send]</code></pre>
+<h2 id="messages">Messages</h2>
+<h3 id="host">&lt;Host&gt;</h3>
+<p>The host’s service provides the the discovering of vehicles.</p>
+<h4 id="hostintent">&lt;HostIntent&gt;</h4>
+<pre><code>- type: discover
+  payload:
+    value: {true|false} | false
+  
+- type: discoverSubscription
+  payload:
+    topic: {topic-filter} | null
+    subscribe: {true|false} | false</code></pre>
+<h4 id="onlinestatus-discoverintentstatus">&lt;OnlineStatus&gt;,
+&lt;DiscoverIntentStatus&gt;</h4>
+<pre><code>value: {true|false}</code></pre>
+<h4 id="discoverstatus-scanningevent">&lt;DiscoverStatus&gt;,
+&lt;ScanningEvent&gt;</h4>
+<pre><code>timestamp: {nanos}
+value: {true|false}</code></pre>
+<h4 id="vehiclediscoveredevent">&lt;VehicleDiscoveredEvent&gt;</h4>
+<pre><code>timestamp: {nanos}
+value:
+  model: {model-name}
+  rssi: {-127...0}</code></pre>
+<h4 id="discoversubscriptionintentstatus">&lt;DiscoverSubscriptionIntentStatus&gt;</h4>
+<pre><code>timestamp: {nanos}
+value:
+  topic: {topic-filter}
+  subscribe: {true|false}</code></pre>
+<h4 id="discoversubscriptionstatus">&lt;DiscoverSubscriptionStatus&gt;</h4>
+<pre><code>timestamp: {nanos}
+value: {topic-filter}...</code></pre>
+<h3 id="vehicles">Vehicles</h3>
+<p>The vehicle’s service provides the the management of vehicles.</p>
+<p>This comprises… * …actions: speed, lane-change, lights * …feedback:
+RSSI, track-location, power (and excess power), wheel distance (and
+drift), battery,</p>
+<h4 id="vehiclesintent">&lt;VehiclesIntent&gt;</h4>
+<pre><code>- type: connect
+  payload:
+    value: {true|false} | false
+
+- type: speed
+  payload:
+    velocity: {-100...1000} | 0
+    acceleration: {0...2000} | 0
+
+- type: lane
+  payload:
+    velocity: {0...1000} | 0
+    acceleration: {0...1000} | 0
+    offset: {-100.0...100.0} | 0.0
+    offsetFromCenter: {-100.0...100.0} | 0.0
+
+- type: cancelLane
+  payload:
+    value: {true|false} | false
+
+
+- type: lights
+  payload:
+    frontGreen:
+      effect: {off|steady|fade|pulse|flash|strobe} | off
+      start: {0...15} | 0
+      end: {0...15} | 0
+      frequency: {0...255} | 0
+    
+    frontRed: 
+      effect: {off|steady|fade|pulse|flash|strobe} | off
+      start: {0...15} | 0
+      end: {0...15} | 0
+      frequency: {0...255} | 0
+    
+    tail: 
+      effect: {off|steady|fade|pulse|flash|strobe} | off
+      start: {0...15} | 0
+      end: {0...15} | 0
+      frequency: {0...255} | 0
+    
+    engineRed: 
+      effect: {off|steady|fade|pulse|flash|strobe} | off
+      start: {0...15} | 0
+      end: {0...15} | 0
+      frequency: {0...255} | 0
+    
+    engineGreen: 
+      effect: {off|steady|fade|pulse|flash|strobe} | off
+      start: {0...15} | 0
+      end: {0...15} | 0
+      frequency: {0...255} | 0
+    
+    engineBlue: 
+      effect: {off|steady|fade|pulse|flash|strobe} | off
+      start: {0...15} | 0
+      end: {0...15}  | 0
+      frequency: {0...255} | 0
+
+- type: connectSubscription
+  payload:
+    topic: {topic-filter} | null
+    subscribe: {true|false} | false
+    
+- type: speedSubscription
+  payload:
+    topic: {topic-filter} | null
+    subscribe: {true|false} | false
+
+- type: laneSubscription
+  payload:
+    topic: {topic-filter} | null
+    subscribe: {true|false} | false
+
+- type: cancelLaneSubscription
+  payload:
+    topic: {topic-filter} |null
+    subscribe: {true|false} | false
+
+- type: lightsSubscription
+  payload:
+    topic: {topic-filter} | null
+    subscribe: {true|false} | false
+</code></pre>
+<h4 id="onlinestatus-connectintentstatus">&lt;OnlineStatus&gt;,
+&lt;ConnectIntentStatus&gt;</h4>
+<pre><code>value: {true|false}</code></pre>
+<h4 id="chargingstatus-ontrackstatus-connectionevent">&lt;ChargingStatus&gt;,
+&lt;OnTrackStatus&gt;, &lt;ConnectionEvent&gt;</h4>
+<pre><code>timestamp: {nanos}
+value: {true|false}</code></pre>
+<h4 id="levelstatus">&lt;LevelStatus&gt;</h4>
+<pre><code>timestamp: {nanos}
+value: {80...100}</code></pre>
+<h4 id="versionstatus">&lt;VersionStatus&gt;</h4>
+<pre><code>timestamp: {nanos}
+value: {Version-String}</code></pre>
+<h4 id="rssievent">&lt;RssiEvent&gt;</h4>
+<pre><code>timestamp: {nanos}
+value: {0|Infinity}</code></pre>
+<h4 id="linedriftevent">&lt;LineDriftEvent&gt;</h4>
+<pre><code>timestamp: {nanos}
+value: {0...255}</code></pre>
+<h4 id="hillcounterevent">&lt;HillCounterEvent&gt;</h4>
+<pre><code>timestamp: {nanos}
+value: 
+  up: {0...255}
+  down:{0...255}</code></pre>
+<h4 id="wheeldistanceevent">&lt;WheelDistanceEvent&gt;</h4>
+<pre><code>timestamp: {nanos}
+value:
+  left: {0...255}
+  right: {0...255}</code></pre>
+<h4 id="trackevent">&lt;TrackEvent&gt;</h4>
+<pre><code>timestamp: {nanos}
+value:
+  trackID: {0...127}
+  trackLocation: {0...127}
+  direction: {left|right}</code></pre>
+<h4 id="speedevent">&lt;SpeedEvent&gt;</h4>
+<pre><code>timestamp: {nanos}
+value: {-100...1000}</code></pre>
+<h4 id="lanechangedevent">&lt;LaneChangedEvent&gt;</h4>
+<pre><code>timestamp: {nanos}
+value: {-100.0...100.0}</code></pre>
+<h4 id="offsetevent">&lt;OffsetEvent&gt;</h4>
+<pre><code>timestamp: {nanos}
+value: {Version-String}</code></pre>
+<h4 id="vehiclediscoveredevent-1">&lt;VehicleDiscoveredEvent&gt;</h4>
+<pre><code>timestamp: {nanos}
+model: {modelName}
+rssi: {-127...0}</code></pre>
+<h4 id="lightsintentstatus">&lt;LightsIntentStatus&gt;</h4>
+<pre><code>timestamp: {nanos}
+value:
+  frontRed: {&lt;LightEffect&gt; | null}
+  frontGreen: {&lt;LightEffect&gt; | null}
+  tail: {&lt;LightEffect&gt; | null}
+  engineRed: {&lt;LightEffect&gt; | null}
+  engineGreen: {&lt;LightEffect&gt; | null}
+  engineBlue: {&lt;LightEffect&gt; | null}</code></pre>
+<h5 id="lighteffect">&lt;LightEffect&gt;</h5>
+<pre><code>effect: {off|steady|fade|pulse|flash|strobe}
+start: {0...15}
+end: {0...15}
+frequency: {0...255}</code></pre>
+<h4 id="speedintentstatus">&lt;SpeedIntentStatus&gt;</h4>
+<pre><code>timestamp: {nanos}
+value:
+  velocity: {-100...1000}
+  acceleration: {0...2000}</code></pre>
+<h4 id="laneintentstatus">&lt;LaneIntentStatus&gt;</h4>
+<pre><code>timestamp: {nanos}
+value:
+  velocity: {0...1000}
+  acceleration: {0...2000}
+  offsetFromCenter: {-100...100}
+  offset: {-100...100}</code></pre>
+<h4 id="cancellaneintentstatus">&lt;CancelLaneIntentStatus&gt;</h4>
+<pre><code>timestamp: {nanos}
+value: {true|false}</code></pre>
+<h4 id="statusstatus">&lt;StatusStatus&gt;</h4>
+<pre><code>timestamp: {nanos}
+value: {connected | disconnected | lost}</code></pre>
+<h4 id="connectsubscriptionintentstatus-speedsubscriptionintentstatus-lanesubscriptionintentstatus-cancellanesubscriptionintentstatus-lightssubscriptionintentstatus">&lt;ConnectSubscriptionIntentStatus&gt;,
+&lt;SpeedSubscriptionIntentStatus&gt;,
+&lt;LaneSubscriptionIntentStatus&gt;,
+&lt;CancelLaneSubscriptionIntentStatus&gt;,
+&lt;LightsSubscriptionIntentStatus&gt;</h4>
+<pre><code>timestamp: {nanos}
+value:
+  topic: {topic-filter}
+  subscribe: {true|false}</code></pre>
+<h4 id="connectsubscriptionstatus-speedsubscriptionstatus-lanesubscriptionstatus-cancellanesubscriptionstatus-lightssubscriptionstatus">&lt;ConnectSubscriptionStatus&gt;,
+&lt;SpeedSubscriptionStatus&gt;, &lt;LaneSubscriptionStatus&gt;,
+&lt;CancelLaneSubscriptionStatus&gt;,
+&lt;LightsSubscriptionStatus&gt;</h4>
+<pre><code>timestamp: {nanos}
+value: {topic-filter}...</code></pre>
+<hr>
+<h3 id="example-using-the-remotecontrol">Example using the
+RemoteControl</h3>
+<p>Here, a ‘RemoteControl’ has been programmed using its own topics but
+respecting the hyperdrive messages.</p>
+<p>In order to combine the two services, dynamic subsrciptions are
+used:</p>
+<pre><code>Anki/Hosts/U/I
+
+- type: discoverSubscription
+  payload:
+    topic: RemoteControl/+/E/hosts/discover
+    subscribe: true</code></pre>
+<pre><code>Anki/Vehicles/U/I
+
+- type: connectSubscription
+  payload:
+    topic: RemoteControl/+/E/vehicles/connect/#
+    subscribe: true
+
+- type: lightsSubscription
+  payload:
+    topic: RemoteControl/+/E/vehicles/lights/#
+    subscribe: true
+ 
+
+- type: laneSubscription
+  payload:
+    topic: RemoteControl/+/E/vehicles/laneChange/#
+    subscribe: true
+ 
+ 
+- type: speedSubscription
+  payload:
+    topic: RemoteControl/+/E/vehicles/speed/#
+    subscribe: true
+ 
+ 
+- type: speedSubscription
+  payload:
+    topic: RemoteControl/+/E/vehicles/panic/#
+    subscribe: true</code></pre>
+
+
+</body></html>

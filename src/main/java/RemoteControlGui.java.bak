@@ -1,0 +1,257 @@
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.eclipse.paho.mqttv5.client.*;
+import org.eclipse.paho.mqttv5.client.persist.MemoryPersistence;
+import org.eclipse.paho.mqttv5.common.MqttMessage;
+import org.eclipse.paho.mqttv5.common.packet.MqttProperties;
+import org.eclipse.paho.mqttv5.common.MqttException;
+
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import java.awt.*;
+import java.nio.charset.StandardCharsets;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.UUID;
+
+public class RemoteControlGui {
+
+    static final ObjectMapper MAPPER = new ObjectMapper();
+
+    private final String rcId;
+    private final String baseEventTopic;
+    private final IMqttAsyncClient client;
+
+    private final JTextField vehicleIdField = new JTextField("", 12);
+    private final JTextField velocityField = new JTextField("400", 6);
+    private final JTextField accelField = new JTextField("500", 6);
+    private final DefaultListModel<String> discoveredModel = new DefaultListModel<>();
+    private final JTextArea logArea = new JTextArea(18, 60);
+
+    public RemoteControlGui(String broker, String rcId) throws Exception {
+        this.rcId = rcId;
+        this.baseEventTopic = "RemoteControl/U/" + rcId + "/E/";
+
+        this.client = new MqttAsyncClient(
+            broker, "rc-gui-" + rcId + "-" + UUID.randomUUID(), new MemoryPersistence()
+        );
+
+        client.setCallback(new MqttCallback() {
+            @Override
+            public void messageArrived(String topic, MqttMessage message) {
+                String payload = new String(message.getPayload(), StandardCharsets.UTF_8);
+                SwingUtilities.invokeLater(() -> handleIncoming(topic, payload));
+            }
+
+            @Override
+            public void disconnected(MqttDisconnectResponse response) {
+                SwingUtilities.invokeLater(() -> appendLog("[MQTT] Disconnected: " + response.getReasonString()));
+            }
+
+            @Override public void mqttErrorOccurred(MqttException exception) {}
+            @Override public void deliveryComplete(IMqttToken token) {}
+            @Override public void connectComplete(boolean reconnect, String serverURI) {}
+            @Override public void authPacketArrived(int reasonCode, MqttProperties properties) {}
+        });
+
+        client.connect().waitForCompletion();
+        client.subscribe("Anki/Hosts/U/+/E/vehicle/discovered/+", 1).waitForCompletion();
+        client.subscribe("Anki/Vehicles/U/+/E/+", 1).waitForCompletion();
+    }
+
+    private void handleIncoming(String topic, String payload) {
+        appendLog(topic + "  =>  " + payload);
+
+        // Extract vehicleID if published under Anki/Hosts/U/{host}/E/vehicle/discovered/{vehicleID}
+        if (topic.contains("/E/vehicle/discovered/")) {
+            String vid = topic.substring(topic.lastIndexOf('/') + 1);
+            if (!discoveredModel.contains(vid)) {
+                discoveredModel.addElement(vid);
+            }
+            if (vehicleIdField.getText().isBlank()) {
+                vehicleIdField.setText(vid);
+            }
+        }
+
+        try {
+            JsonNode node = MAPPER.readTree(payload);
+            if (topic.endsWith("/track") || topic.endsWith("/speed")) {
+                // Helpful hook if you want to compute lap times from track events
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void publishEvent(String subTopic, Object body) {
+        try {
+            // subTopic examples: "hosts/discover", "vehicles/connect/DDF65009", "vehicles/lights/DDF65009"
+            String[] parts = subTopic.split("/");
+            String intentType = parts[1];
+
+            Map<String, Object> envelope = Map.of(
+                "type", intentType,
+                "payload", body
+            );
+            String fullTopic = baseEventTopic + subTopic;
+            byte[] bytes = MAPPER.writeValueAsBytes(envelope);
+            MqttMessage msg = new MqttMessage(bytes);
+            msg.setQos(1);
+            client.publish(fullTopic, msg).waitForCompletion();
+            appendLog("[PUB] " + fullTopic + "  =>  " + new String(bytes, StandardCharsets.UTF_8));
+        } catch (Exception ex) {
+            appendLog("[ERR] " + ex.getMessage());
+        }
+    }
+
+    private void sendSpeed(int velocity, int acceleration) {
+        String vid = vehicleIdField.getText().trim();
+        if (vid.isEmpty()) {
+            appendLog("[WARN] Enter or select a Vehicle ID first.");
+            return;
+        }
+        publishEvent("vehicles/speed/" + vid, Map.of(
+            "velocity", velocity,
+            "acceleration", acceleration
+        ));
+    }
+
+    private void sendLightsPreset(String mode) {
+        String vid = vehicleIdField.getText().trim();
+        if (vid.isEmpty()) {
+            appendLog("[WARN] Enter or select a Vehicle ID first.");
+            return;
+        }
+        Map<String, Object> lights = new LinkedHashMap<>();
+        if ("strobe".equals(mode)) {
+            lights.put("tail", Map.of("effect", "strobe", "start", 15, "end", 0, "frequency", 100));
+        } else if ("headlights".equals(mode)) {
+            lights.put("frontGreen", Map.of("effect", "steady", "start", 15, "end", 15, "frequency", 0));
+        } else {
+            lights.put("tail", Map.of("effect", "off", "start", 0, "end", 0, "frequency", 0));
+            lights.put("frontGreen", Map.of("effect", "off", "start", 0, "end", 0, "frequency", 0));
+        }
+        publishEvent("vehicles/lights/" + vid, lights);
+    }
+
+    private void appendLog(String line) {
+        logArea.append(line + "\n");
+        logArea.setCaretPosition(logArea.getDocument().getLength());
+    }
+
+    public void show() {
+        JFrame frame = new JFrame("Hyperdrive RemoteControl (" + rcId + ")");
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+
+        JPanel root = new JPanel(new BorderLayout(10, 10));
+        root.setBorder(new EmptyBorder(10, 10, 10, 10));
+
+        // Top row: Discovery + Target Vehicle
+        JPanel topPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JButton scanOnBtn = new JButton("Discover: ON");
+        JButton scanOffBtn = new JButton("Discover: OFF");
+        scanOnBtn.addActionListener(_ -> publishEvent("hosts/discover", Map.of("value", true)));
+        scanOffBtn.addActionListener(_ -> publishEvent("hosts/discover", Map.of("value", false)));
+
+        JButton connectBtn = new JButton("Connect");
+        JButton disconnectBtn = new JButton("Disconnect");
+        connectBtn.addActionListener(_ -> {
+            String vid = vehicleIdField.getText().trim();
+            if (!vid.isEmpty()) publishEvent("vehicles/connect/" + vid, Map.of("value", true));
+        });
+        disconnectBtn.addActionListener(_ -> {
+            String vid = vehicleIdField.getText().trim();
+            if (!vid.isEmpty()) publishEvent("vehicles/connect/" + vid, Map.of("value", false));
+        });
+
+        topPanel.add(scanOnBtn);
+        topPanel.add(scanOffBtn);
+        topPanel.add(new JLabel("  Vehicle ID:"));
+        topPanel.add(vehicleIdField);
+        topPanel.add(connectBtn);
+        topPanel.add(disconnectBtn);
+
+        // Middle controls: Speed + Lights
+        JPanel controlsPanel = new JPanel(new GridLayout(2, 1, 6, 6));
+
+        JPanel speedPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        speedPanel.add(new JLabel("Velocity:"));
+        speedPanel.add(velocityField);
+        speedPanel.add(new JLabel("Accel:"));
+        speedPanel.add(accelField);
+
+        JButton applySpeedBtn = new JButton("Set Speed");
+        JButton stopBtn = new JButton("STOP (0)");
+        JButton cruiseBtn = new JButton("Cruise (350)");
+        JButton fastBtn = new JButton("Fast (650)");
+
+        applySpeedBtn.addActionListener(_ -> {
+            try {
+                sendSpeed(Integer.parseInt(velocityField.getText().trim()), Integer.parseInt(accelField.getText().trim()));
+            } catch (NumberFormatException ex) {
+                appendLog("[WARN] Velocity and Accel must be integers.");
+            }
+        });
+        stopBtn.addActionListener(_ -> sendSpeed(0, 1000));
+        cruiseBtn.addActionListener(_ -> sendSpeed(350, 500));
+        fastBtn.addActionListener(_ -> sendSpeed(650, 800));
+
+        speedPanel.add(applySpeedBtn);
+        speedPanel.add(stopBtn);
+        speedPanel.add(cruiseBtn);
+        speedPanel.add(fastBtn);
+
+        JPanel lightsPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JButton strobeBtn = new JButton("Tail Strobe");
+        JButton headBtn = new JButton("Front Green");
+        JButton lightsOffBtn = new JButton("Lights Off");
+        strobeBtn.addActionListener(_ -> sendLightsPreset("strobe"));
+        headBtn.addActionListener(_ -> sendLightsPreset("headlights"));
+        lightsOffBtn.addActionListener(_ -> sendLightsPreset("off"));
+
+        lightsPanel.add(new JLabel("Lights:"));
+        lightsPanel.add(strobeBtn);
+        lightsPanel.add(headBtn);
+        lightsPanel.add(lightsOffBtn);
+
+        controlsPanel.add(speedPanel);
+        controlsPanel.add(lightsPanel);
+
+        // Left list: Discovered vehicles
+        JList<String> discoveredList = new JList<>(discoveredModel);
+        discoveredList.setBorder(BorderFactory.createTitledBorder("Discovered Vehicles"));
+        discoveredList.setPreferredSize(new Dimension(160, 0));
+        discoveredList.addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting() && discoveredList.getSelectedValue() != null) {
+                vehicleIdField.setText(discoveredList.getSelectedValue());
+            }
+        });
+
+        // Center log: Live events
+        logArea.setEditable(false);
+        logArea.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
+        JScrollPane logScroll = new JScrollPane(logArea);
+        logScroll.setBorder(BorderFactory.createTitledBorder("Live MQTT Events"));
+
+        JPanel northContainer = new JPanel(new BorderLayout());
+        northContainer.add(topPanel, BorderLayout.NORTH);
+        northContainer.add(controlsPanel, BorderLayout.CENTER);
+
+        root.add(northContainer, BorderLayout.NORTH);
+        root.add(discoveredList, BorderLayout.WEST);
+        root.add(logScroll, BorderLayout.CENTER);
+
+        frame.setContentPane(root);
+        frame.pack();
+        frame.setLocationRelativeTo(null);
+        frame.setVisible(true);
+    }
+
+    public static void main(String[] args) throws Exception {
+        String broker = System.getProperty("mqtt.broker", "tcp://10.42.0.1:1883");
+        String rcId = args.length > 0 ? args[0] : "rc1";
+
+        RemoteControlGui gui = new RemoteControlGui(broker, rcId);
+        SwingUtilities.invokeLater(gui::show);
+        Thread.currentThread().join();
+    }
+}
