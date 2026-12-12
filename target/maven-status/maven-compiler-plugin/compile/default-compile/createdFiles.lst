@@ -1,5 +1,7 @@
-ConnectCar.class
 TailStrobeOn.class
+WireRemoteControl.class
+ConnectCar.class
+DynamicBridge.class
+DynamicBridge$1.class
 MqttJson.class
 DiscoverOn.class
-WireRemoteControl.class

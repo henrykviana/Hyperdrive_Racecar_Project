@@ -6,7 +6,7 @@ public class WireRemoteControl {
         String vehicleId = args.length > 0 ? args[0] : "DDF65009";
         String hostId = args.length > 1 ? args[1] : "hyperdrive";
         String callerId = args.length > 2 ? args[2] : "rc_orchestrator";
-        String rcPattern = "RemoteControl/+/E/";
+        String rcPattern = "RemoteControl/U/+/E/";
 
         var client = MqttJson.connect("rc-wire");
 
@@ -17,6 +17,7 @@ public class WireRemoteControl {
             Map.of("topic", rcPattern + "hosts/discover", "subscribe", true)
         );
 
+        // Wire Vehicle intents -> RemoteControl vehicle event topics
         String vehicleI = "Anki/Vehicles/U/" + vehicleId + "/I/" + callerId;
         MqttJson.publishIntent(
             client,
@@ -32,7 +33,7 @@ public class WireRemoteControl {
             Map.of("topic", rcPattern + "vehicles/lights/#", "subscribe", true)
         );
 
-        System.out.println("Wired discover, connect, and lights subscriptions for " + vehicleId);
+        System.out.println("Wired discover, connect, and lights subscriptions for " + vehicleId + "on host " + hostId + " with callerId " + callerId);
         MqttJson.disconnect(client);
     }
 }
