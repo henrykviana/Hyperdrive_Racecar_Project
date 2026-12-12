@@ -102,9 +102,11 @@ public class DynamicBridge {
     private static void routeEvent(MqttAsyncClient client, String topic, JsonNode root) throws Exception {
         String type = root.path("type").asText("");
         JsonNode payloadNode = root.path("payload");
-        Object payloadObj = payloadNode.isMissingNode() || payloadNode.isNull()
-            ? Map.of()
-            : MqttJson.MAPPER.convertValue(payloadNode, Object.class);
+        if (payloadNode.isMissingNode() || payloadNode.isNull()) {
+            JsonNode valueNode = root.path("value");
+            payloadNode = !valueNode.isMissingNode() ? valueNode : root;
+        }
+        Object payloadObj = MqttJson.MAPPER.convertValue(payloadNode, Object.class);
 
         String[] topicParts = topic.split("/");
 

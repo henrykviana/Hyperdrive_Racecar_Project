@@ -9,8 +9,9 @@ public class WireRemoteControl {
         String hostId = args.length > 2 ? args[2] : "hyperdrive";
         String callerId = args.length > 3 ? args[3] : "rc_orchestrator";
         String bridgeId = args.length > 4 ? args[4] : "rc_bridge";
-        String rcPattern = "RemoteControl/U/+/E/";
+        String pilotId = args.length > 5 ? args[5] : "pilot1";
 
+        String rcPattern = "RemoteControl/U/+/E/";
         var client = MqttJson.connect("rc-wire");
 
         MqttJson.publishIntent(
@@ -47,7 +48,7 @@ public class WireRemoteControl {
             return;
         }
 
-        // Push dynamic forwarding routes to DynamicBridge so the bridge has no hardcoded paths
+        // Push dynamic forwarding routes to DynamicBridge
         List<Map<String, Object>> routes = List.of(
             Map.of(
                 "sourceTopic", rcPattern + "hosts/discover",
@@ -72,7 +73,49 @@ public class WireRemoteControl {
                 "targetTopicTemplate", "Anki/Vehicles/U/{vehicleId}/I/" + bridgeId,
                 "fallbackIntentType", "speed",
                 "extractLastSegmentAsVehicleId", true
-            )
+            ),  
+            Map.of(
+                "sourceTopic", "AutoPilot/U/+/E/connect/+",
+                "targetTopicTemplate", "Anki/Vehicles/U/{vehicleId}/I/" + bridgeId,
+                "fallbackIntentType", "connect",
+                "extractLastSegmentAsVehicleId", true
+            ),
+            Map.of(
+                "sourceTopic", "AutoPilot/U/+/E/speed/+",
+                "targetTopicTemplate", "Anki/Vehicles/U/{vehicleId}/I/" + bridgeId,
+                "fallbackIntentType", "speed",
+                "extractLastSegmentAsVehicleId", true
+            ),
+            Map.of(
+    "sourceTopic", "Anki/Vehicles/U/" + vehicleId + "/S/status",
+    "targetTopicTemplate", "AutoPilot/U/" + pilotId + "/E/telemetry/" + vehicleId + "/status",
+    "fallbackIntentType", "status",
+    "extractLastSegmentAsVehicleId", false
+        ),
+        Map.of(
+            "sourceTopic", "Anki/Vehicles/U/" + vehicleId + "/S/onTrack",
+            "targetTopicTemplate", "AutoPilot/U/" + pilotId + "/E/telemetry/" + vehicleId + "/onTrack",
+            "fallbackIntentType", "onTrack",
+            "extractLastSegmentAsVehicleId", false
+        ),
+        Map.of(
+            "sourceTopic", "Anki/Vehicles/U/" + vehicleId + "/E/connection",
+            "targetTopicTemplate", "AutoPilot/U/" + pilotId + "/E/telemetry/" + vehicleId + "/connection",
+            "fallbackIntentType", "connection",
+            "extractLastSegmentAsVehicleId", false
+        ),
+        Map.of(
+            "sourceTopic", "Anki/Vehicles/U/" + vehicleId + "/E/delocalized",
+            "targetTopicTemplate", "AutoPilot/U/" + pilotId + "/E/telemetry/" + vehicleId + "/delocalized",
+            "fallbackIntentType", "delocalized",
+            "extractLastSegmentAsVehicleId", false
+        ),
+        Map.of(
+            "sourceTopic", "Anki/Vehicles/U/" + vehicleId + "/E/lineDrift",
+            "targetTopicTemplate", "AutoPilot/U/" + pilotId + "/E/telemetry/" + vehicleId + "/lineDrift",
+            "fallbackIntentType", "lineDrift",
+            "extractLastSegmentAsVehicleId", false
+        )
         );
 
         String bridgeConfigTopic = "Bridge/U/" + bridgeId + "/I/configure";

@@ -1,9 +1,13 @@
 TailStrobeOn.class
+RemoteControlGui.class
 SetSpeed.class
-WireRemoteControl.class
+RemoteControlGui$VehicleState.class
 ConnectCar.class
-DynamicBridge$RouteRule.class
 DynamicBridge.class
-DynamicBridge$1.class
 MqttJson.class
 DiscoverOn.class
+RemoteControlGui$2.class
+WireRemoteControl.class
+DynamicBridge$RouteRule.class
+DynamicBridge$1.class
+RemoteControlGui$1.class
