@@ -2,9 +2,10 @@ import java.util.Map;
 
 public class TailStrobeOn {
     public static void main(String[] args) throws Exception {
-        String vehicleId = args.length > 0 ? args[0] : "DDF65009";
-        String rcId = args.length > 1 ? args[1] : "rc1";
-        String status = args.length > 2 ? args[2] : "strobe";
+        String status = args.length > 0 ? args[0] : "strobe";
+        String vehicleId = args.length > 1 ? args[1] : "065A320F";
+        String rcId = args.length > 2 ? args[2] : "rc1";
+        
         
         var client = MqttJson.connect("rc-strobe");
         // String topic = "Anki/Vehicles/U/" + vehicleId + "/I/rc_lights";

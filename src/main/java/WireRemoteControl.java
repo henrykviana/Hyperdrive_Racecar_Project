@@ -4,10 +4,11 @@ import java.util.List;
 // Orchestrator that sends the *Subscription intents so the Host and Vehicle subscribe to your RemoteControl event topics without hardcoding them inside the action programs
 public class WireRemoteControl {
     public static void main(String[] args) throws Exception {
-        String vehicleId = args.length > 0 ? args[0] : "DDF65009";
-        String hostId = args.length > 1 ? args[1] : "hyperdrive";
-        String callerId = args.length > 2 ? args[2] : "rc_orchestrator";
-        String bridgeId = args.length > 3 ? args[3] : "rc_bridge";
+        String useBridge = args.length > 0 ? args[0] : "true";
+        String vehicleId = args.length > 1 ? args[1] : "065A320F";
+        String hostId = args.length > 2 ? args[2] : "hyperdrive";
+        String callerId = args.length > 3 ? args[3] : "rc_orchestrator";
+        String bridgeId = args.length > 4 ? args[4] : "rc_bridge";
         String rcPattern = "RemoteControl/U/+/E/";
 
         var client = MqttJson.connect("rc-wire");
@@ -39,6 +40,12 @@ public class WireRemoteControl {
             "speedSubscription",
             Map.of("topic", rcPattern + "vehicles/speed/#", "subscribe", true)
         );
+
+        if (!Boolean.parseBoolean(useBridge)) {
+            System.out.println("Wired Anki subscriptions without DynamicBridge");
+            MqttJson.disconnect(client);
+            return;
+        }
 
         // Push dynamic forwarding routes to DynamicBridge so the bridge has no hardcoded paths
         List<Map<String, Object>> routes = List.of(
