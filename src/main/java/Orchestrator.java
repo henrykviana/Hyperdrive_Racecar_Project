@@ -5,11 +5,11 @@ import java.util.List;
 public class Orchestrator {
     public static void main(String[] args) throws Exception {
         String vehicleId = args.length > 0 ? args[0] : "065A320F";
-        String pattern = args.length > 1 ? args[1] : "AutoPilot"; //RemoteControl, AutoPilot, PitStop, etc.
+        String pattern = args.length > 1 ? args[1] : "AutoPilot"; //RemoteControl, AutoPilot
         String useBridge = args.length > 2 ? args[2] : "true";
         String hostId = args.length > 3 ? args[3] : "hyperdrive";
-        String callerId = args.length > 4 ? args[4] : "rc_orchestrator";
-        String bridgeId = args.length > 5 ? args[5] : "rc_bridge";
+        String callerId = args.length > 4 ? args[4] : "orchestrator";
+        String bridgeId = args.length > 5 ? args[5] : "bridge";
         String pilotId = args.length > 6 ? args[6] : "pilot1";
 
 
