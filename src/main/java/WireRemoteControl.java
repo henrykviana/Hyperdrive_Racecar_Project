@@ -42,6 +42,20 @@ public class WireRemoteControl {
             Map.of("topic", rcPattern + "vehicles/speed/#", "subscribe", true)
         );
 
+        // Subscribe vehicle to AutoPilot lane & lights event topics
+        MqttJson.publishIntent(
+            client,
+            vehicleI,
+            "laneSubscription",
+            Map.of("topic", "AutoPilot/U/+/E/lane/#", "subscribe", true)
+        );
+        MqttJson.publishIntent(
+            client,
+            vehicleI,
+            "lightsSubscription",
+            Map.of("topic", "AutoPilot/U/+/E/lights/#", "subscribe", true)
+        );
+
         if (!Boolean.parseBoolean(useBridge)) {
             System.out.println("Wired Anki subscriptions without DynamicBridge");
             MqttJson.disconnect(client);
@@ -87,35 +101,47 @@ public class WireRemoteControl {
                 "extractLastSegmentAsVehicleId", true
             ),
             Map.of(
-    "sourceTopic", "Anki/Vehicles/U/" + vehicleId + "/S/status",
-    "targetTopicTemplate", "AutoPilot/U/" + pilotId + "/E/telemetry/" + vehicleId + "/status",
-    "fallbackIntentType", "status",
-    "extractLastSegmentAsVehicleId", false
-        ),
-        Map.of(
-            "sourceTopic", "Anki/Vehicles/U/" + vehicleId + "/S/onTrack",
-            "targetTopicTemplate", "AutoPilot/U/" + pilotId + "/E/telemetry/" + vehicleId + "/onTrack",
-            "fallbackIntentType", "onTrack",
-            "extractLastSegmentAsVehicleId", false
-        ),
-        Map.of(
-            "sourceTopic", "Anki/Vehicles/U/" + vehicleId + "/E/connection",
-            "targetTopicTemplate", "AutoPilot/U/" + pilotId + "/E/telemetry/" + vehicleId + "/connection",
-            "fallbackIntentType", "connection",
-            "extractLastSegmentAsVehicleId", false
-        ),
-        Map.of(
-            "sourceTopic", "Anki/Vehicles/U/" + vehicleId + "/E/delocalized",
-            "targetTopicTemplate", "AutoPilot/U/" + pilotId + "/E/telemetry/" + vehicleId + "/delocalized",
-            "fallbackIntentType", "delocalized",
-            "extractLastSegmentAsVehicleId", false
-        ),
-        Map.of(
-            "sourceTopic", "Anki/Vehicles/U/" + vehicleId + "/E/lineDrift",
-            "targetTopicTemplate", "AutoPilot/U/" + pilotId + "/E/telemetry/" + vehicleId + "/lineDrift",
-            "fallbackIntentType", "lineDrift",
-            "extractLastSegmentAsVehicleId", false
-        )
+                "sourceTopic", "Anki/Vehicles/U/" + vehicleId + "/S/status",
+                "targetTopicTemplate", "AutoPilot/U/" + pilotId + "/E/telemetry/" + vehicleId + "/status",
+                "fallbackIntentType", "status",
+                "extractLastSegmentAsVehicleId", false
+            ),
+            Map.of(
+                "sourceTopic", "Anki/Vehicles/U/" + vehicleId + "/S/onTrack",
+                "targetTopicTemplate", "AutoPilot/U/" + pilotId + "/E/telemetry/" + vehicleId + "/onTrack",
+                "fallbackIntentType", "onTrack",
+                "extractLastSegmentAsVehicleId", false
+            ),
+            Map.of(
+                "sourceTopic", "Anki/Vehicles/U/" + vehicleId + "/E/connection",
+                "targetTopicTemplate", "AutoPilot/U/" + pilotId + "/E/telemetry/" + vehicleId + "/connection",
+                "fallbackIntentType", "connection",
+                "extractLastSegmentAsVehicleId", false
+            ),
+            Map.of(
+                "sourceTopic", "Anki/Vehicles/U/" + vehicleId + "/E/delocalized",
+                "targetTopicTemplate", "AutoPilot/U/" + pilotId + "/E/telemetry/" + vehicleId + "/delocalized",
+                "fallbackIntentType", "delocalized",
+                "extractLastSegmentAsVehicleId", false
+            ),
+            Map.of(
+                "sourceTopic", "Anki/Vehicles/U/" + vehicleId + "/E/lineDrift",
+                "targetTopicTemplate", "AutoPilot/U/" + pilotId + "/E/telemetry/" + vehicleId + "/lineDrift",
+                "fallbackIntentType", "lineDrift",
+                "extractLastSegmentAsVehicleId", false
+            ),
+            Map.of(
+                "sourceTopic", "AutoPilot/U/+/E/lane/+",
+                "targetTopicTemplate", "Anki/Vehicles/U/{vehicleId}/I/" + bridgeId,
+                "fallbackIntentType", "lane",
+                "extractLastSegmentAsVehicleId", true
+            ),
+            Map.of(
+                "sourceTopic", "AutoPilot/U/+/E/lights/+",
+                "targetTopicTemplate", "Anki/Vehicles/U/{vehicleId}/I/" + bridgeId,
+                "fallbackIntentType", "lights",
+                "extractLastSegmentAsVehicleId", true
+            )
         );
 
         String bridgeConfigTopic = "Bridge/U/" + bridgeId + "/I/configure";
