@@ -6,7 +6,7 @@ mvn clean package dependency:copy-dependencies
 
 - Manual
 
-MSYS_NO_PATHCONV=1 java -Dmqtt.broker=tcp://10.42.0.1:1883 -cp "target/classes;target/dependency/*" WireRemoteControl DDF65009
+MSYS_NO_PATHCONV=1 java -Dmqtt.broker=tcp://10.42.0.1:1883 -cp "target/classes;target/dependency/*" Orchestrator DDF65009
 
 MSYS_NO_PATHCONV=1 java -Dmqtt.broker=tcp://10.42.0.1:1883 -cp "target/classes;target/dependency/*" DiscoverOn rc1
 
@@ -21,7 +21,7 @@ MSYS_NO_PATHCONV=1 java -Dmqtt.broker=tcp://10.42.0.1:1883 -cp "target/classes;t
 (separate Terminal)
 MSYS_NO_PATHCONV=1 java -Dmqtt.broker=tcp://10.42.0.1:1883 -cp "target/classes;target/dependency/*" DynamicBridge
 
-MSYS_NO_PATHCONV=1 java -Dmqtt.broker=tcp://10.42.0.1:1883 -cp "target/classes;target/dependency/*" WireRemoteControl
+MSYS_NO_PATHCONV=1 java -Dmqtt.broker=tcp://10.42.0.1:1883 -cp "target/classes;target/dependency/*" Orchestrator
 
 MSYS_NO_PATHCONV=1 java -Dmqtt.broker=tcp://10.42.0.1:1883 -cp "target/classes;target/dependency/*" RemoteControlGui
 
@@ -30,7 +30,7 @@ MSYS_NO_PATHCONV=1 java -Dmqtt.broker=tcp://10.42.0.1:1883 -cp "target/classes;t
 (separate Terminal)
 MSYS_NO_PATHCONV=1 java -Dmqtt.broker=tcp://10.42.0.1:1883 -cp "target/classes;target/dependency/*" DynamicBridge
 
-MSYS_NO_PATHCONV=1 java -Dmqtt.broker=tcp://10.42.0.1:1883 -cp "target/classes;target/dependency/*" WireRemoteControl
+MSYS_NO_PATHCONV=1 java -Dmqtt.broker=tcp://10.42.0.1:1883 -cp "target/classes;target/dependency/*" Orchestrator
 
 MSYS_NO_PATHCONV=1 java -Dmqtt.broker=tcp://10.42.0.1:1883 -cp "target/classes;target/dependency/*" AutoPilotCar
 
@@ -39,6 +39,6 @@ MSYS_NO_PATHCONV=1 java -Dmqtt.broker=tcp://10.42.0.1:1883 -cp "target/classes;t
 (separate Terminal)
 MSYS_NO_PATHCONV=1 java -Dmqtt.broker=tcp://10.42.0.1:1883 -cp "target/classes;target/dependency/*" DynamicBridge
 
-MSYS_NO_PATHCONV=1 java -Dmqtt.broker=tcp://10.42.0.1:1883 -cp "target/classes;target/dependency/*" WireRemoteControl
+MSYS_NO_PATHCONV=1 java -Dmqtt.broker=tcp://10.42.0.1:1883 -cp "target/classes;target/dependency/*" Orchestrator
 
 MSYS_NO_PATHCONV=1 java -Dmqtt.broker=tcp://10.42.0.1:1883 -cp "target/classes;target/dependency/*" PitStopCar

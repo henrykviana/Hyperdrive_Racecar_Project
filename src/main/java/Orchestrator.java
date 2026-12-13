@@ -2,7 +2,7 @@ import java.util.Map;
 import java.util.List;
 
 // Orchestrator that sends the *Subscription intents so the Host and Vehicle subscribe to your RemoteControl event topics without hardcoding them inside the action programs
-public class WireRemoteControl {
+public class Orchestrator {
     public static void main(String[] args) throws Exception {
         String useBridge = args.length > 0 ? args[0] : "true";
         String vehicleId = args.length > 1 ? args[1] : "065A320F";
