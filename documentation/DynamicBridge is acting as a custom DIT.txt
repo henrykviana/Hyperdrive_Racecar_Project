@@ -1,0 +1,16 @@
+DynamicBridge is acting as a custom mediator/bridge doing the event-to-intent translation that Hyperdrive's built-in DIT mechanism was meant to handle dynamically for you.   
+
+What DIT Stands For and What It Is.
+
+In the Anki/Hyperdrive MQTT architecture, DIT stands for Dynamic Intent Topics (or dynamic intent subscriptions/routing—the dynamic counterpart to static I intent topics).It fits into the broader Event (E) / Intent (I) / State (S) model:
+- I (Intents): Desired states or commands sent to a host or vehicle (such as connect, lights, discover, or *Subscription requests).
+- E (Events): Things that happened (such as a remote control emitting a button/action event under RemoteControl/U/{rcId}/E/..., or a vehicle emitting rssi or connection events).
+- S (State): Observed/reported state on the broker, where S/intended records what intents were requested, S/DIT records the dynamically registered topic filters/subscriptions, and other S/... nodes reflect live status (online, status, etc.).
+Conceptually, DIT lets an external component (like a remote control) publish events on its own namespace (RemoteControl/U/rc1/E/...) without hardcoding Anki's internal I topics, while Hyperdrive dynamically subscribes to those event topics and translates/forwards matching events into internal intents (I).   
+
+Why It Wasn't Working Automatically in Hyperdrive
+
+From everything you saw in MQTT Explorer and in your tests, the failure wasn't that your events never reached the broker or that the subscriptions were missing from S/DIT:
+- The subscriptions were visible in S/DIT: connectSubscription and lightsSubscription appeared under S/intended and S/DIT (such as RemoteControl/+/E/vehicles/connect/# and RemoteControl/+/E/vehicles/lights/#).
+- The RemoteControl events were published on the broker: RemoteControl/U/rc1/E/vehicles/connect/DDF65009 and RemoteControl/U/rc1/E/vehicles/lights/DDF65009 received the JSON payloads.
+- Direct I publishes worked reliably: Sending connect or lights straight to Anki/Vehicles/U/DDF65009/I/... updated S/intended, connected the car, and strobed the tail lights.That points to a gap or bug on the Hyperdrive service side in how its dynamic DIT subscription handler processes/dispatches incoming E messages into internal I actions (especially for connect and lights, or across topic/wildcard patterns), rather than a problem with your event payloads or broker connectivity.
