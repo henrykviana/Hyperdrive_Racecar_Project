@@ -56,7 +56,7 @@ public class Orchestrator {
             Map.of("topic", pattern + "/U/+/E/lights/#", "subscribe", true)
         );
 
-        if (Boolean.parseBoolean(useBridge)) {
+        if (!Boolean.parseBoolean(useBridge)) {
             System.out.println("Wired Anki subscriptions using DynamicBridge");
             MqttJson.disconnect(client);
             return;

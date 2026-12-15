@@ -9,7 +9,6 @@ import org.eclipse.paho.mqttv5.common.packet.MqttProperties;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 public class DynamicBridge {
@@ -24,7 +23,7 @@ public class DynamicBridge {
     private static final List<RouteRule> ROUTES = new CopyOnWriteArrayList<>();
 
     public static void main(String[] args) throws Exception {
-        String bridgeId = args.length > 0 ? args[0] : "rc_bridge";
+        String bridgeId = args.length > 0 ? args[0] : "bridge";
         String configTopic = "Bridge/U/" + bridgeId + "/I/configure";
 
         MqttAsyncClient client = (MqttAsyncClient) MqttJson.connect("bridge-" + bridgeId);
